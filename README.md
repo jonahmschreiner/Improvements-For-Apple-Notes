@@ -28,5 +28,5 @@ npm test
 
 [Report a problem](https://github.com/jonahmschreiner/Improvements-For-Apple-Notes/issues)
 
-[Buy me a coffee ☕](https://buy.stripe.com/7sY00j7s7741aqPcGO33W00?client_reference_id=apple_notes_github).
+[Buy me a coffee ☕](https://buy.stripe.com/7sY00j7s7741aqPcGO33W00?client_reference_id=apple_notes_github)
 
