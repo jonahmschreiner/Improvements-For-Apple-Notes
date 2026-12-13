@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings</title><link rel="stylesheet" href="settings.css">
+<main>
+<header><img src="icons/48.png" alt="" width="44" height="44"><div><h1></h1><small>By Jonah Schreiner</small></div></header>
+<form>
+<label><span>Restore Last Session<small>Reopen the folder and note you left off on</small></span><input disabled type="checkbox" role="switch" id="session" aria-label="Restore Last Session"></label>
+<label><span>Reading position<small>Save each note’s scroll position and use Ctrl + Home or End in the editor.</small></span><input disabled type="checkbox" role="switch" id="scroll" aria-label="Reading position"></label>
+<label><span>Hide inactive cursor<small>Stop blinking when the page loses focus</small></span><input disabled type="checkbox" role="switch" id="cursor" aria-label="Hide inactive cursor"></label>
+</form>
+<p role="status">Loading…</p>
+<button id="clear">Clear saved selections and positions</button>
+<dialog aria-labelledby="question"><h2 id="question">Clear local history?</h2>
+<p>Forget the saved folder, note title and reading positions when Notes is open or next loads. Your notes and switches stay intact.</p>
+<form method="dialog"><button autofocus>Cancel</button> <button value="yes">Clear history</button></form></dialog>
+<footer><a target="_blank" rel="noopener noreferrer" href="https://buy.stripe.com/7sY00j7s7741aqPcGO33W00?client_reference_id=improvements_for_apple_notes_settings">Buy me a coffee ☕</a>
+<small>Independent project. No affiliation with Apple.</small></footer>
+</main><script src="settings.js"></script></html>

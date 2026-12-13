@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "python build.py",
+    "test": "npm run build && node tests.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.61.1"
+  }
+}
