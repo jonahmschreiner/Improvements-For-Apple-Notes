@@ -2,6 +2,9 @@
 
 An independent Chrome extension by Jonah Schreiner for Apple Notes in a tab or installed web app. Free, with no ads or extra account. Not affiliated with or endorsed by Apple.
 
+[**Install from the Chrome Web Store**](https://chromewebstore.google.com/detail/improvements-for-apple-no/eggdjfnpopfgclojnbaighhppkoghkhk) · [Open iCloud Notes](https://www.icloud.com/notes/)
+
+Already have Notes open? Refresh it after installing.
 
 ## What to expect
 

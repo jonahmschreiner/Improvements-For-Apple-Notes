@@ -2,7 +2,8 @@
   "private": true,
   "scripts": {
     "build": "python build.py",
-    "test": "npm run build && node tests.cjs"
+    "test": "npm run build && node tests.cjs",
+    "marketing": "node marketing/generate.cjs && python marketing/compose.py"
   },
   "devDependencies": {
     "playwright-core": "1.61.1"
