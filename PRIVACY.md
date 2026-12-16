@@ -10,13 +10,14 @@ Chrome extension storage holds switch choices and a random reset marker until re
 |-|-|
 |appleNotesLastOpenedFolderId|Last selected folder ID|
 |appleNotesLastOpenedNote|Last title|
+|appleNotesLastOpenedNoteByFolder|JSON map of folder IDs to selected note titles|
 |appleNotesScrollPositions|JSON pairs of titles and vertical offsets|
 |ifanCursor|Early WebGL preference|
 |ifanReset|Last applied reset marker|
 
 These records have no automatic expiry set by the extension. They can outlast sign-out and uninstall. Switches stop their respective features and retain prior data. The extension cannot reliably identify account changes. Use separate profiles or clear records before changing accounts.
 
-Confirm **Clear saved selections and positions** to remove the first three records from the table above when a matching frame is running or next opens. Keep the extension installed and site storage available until that happens. Refresh Notes to resume. Clearing iCloud site data in Chrome removes all five records and may affect sign-in. Neither action deletes notes.
+Click **Clear saved selections and positions** to remove folder and note selections, per-folder note memory and scroll positions when a matching frame is running or next opens. Keep the extension installed and site storage available until that happens. Refresh Notes to resume. Clearing iCloud site data in Chrome removes all records and may affect sign-in. Neither action deletes notes.
 
 ## Temporary pixels and external sites
 

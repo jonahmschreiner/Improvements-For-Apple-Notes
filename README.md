@@ -10,6 +10,7 @@ Already have Notes open? Refresh it after installing.
 
 - Upon opening the web page or PWA, the folder and note from the previous session are re-opened
 - Scroll positions of individual notes are restored upon opening them
+- The previously-opened note in each folder is opened upon switching back to it
 - Ctrl+Home and Ctrl+End jump to the start and end of the current note
 - The blinking cursor is hidden upon the notes page / PWA losing focus
 
