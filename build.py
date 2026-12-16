@@ -1,11 +1,12 @@
-import json, zipfile, subprocess
+import json, re, zipfile, subprocess
 from pathlib import Path
 from PIL import Image
 
 root = Path("extension")
 manifest = json.loads((root/"manifest.json").read_text())
 assert manifest["permissions"] == ["storage"] and manifest["manifest_version"] == 3
-assert manifest["version"] == "1.0.0"
+version = manifest["version"]
+assert re.fullmatch(r"\d+\.\d+\.\d+", version), "Expected a three-part release version"
 files = {"manifest.json", "settings.html", "settings.js", "settings.css"}
 for script in manifest["content_scripts"]:
     assert script["matches"] == ["https://www.icloud.com/applications/notes3/*"] and script["all_frames"]
@@ -27,7 +28,7 @@ for size in (16,32,48,128):
         assert img.size == (size,size) and img.format == "PNG"
         img.verify()
 assert files == {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and "_metadata" not in p.parts}
-out = Path("dist/improvements-for-apple-notes-1.0.0.zip")
+out = Path(f"dist/improvements-for-apple-notes-{version}.zip")
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out,"w") as z:
     for f in sorted(files):

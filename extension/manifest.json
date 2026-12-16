@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Improvements for Apple Notes",
   "author": "Jonah Schreiner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minimum_chrome_version": "111",
   "description": "Restore your last folder, note, and scroll position automatically in Apple Notes on the web.",
   "permissions": [
