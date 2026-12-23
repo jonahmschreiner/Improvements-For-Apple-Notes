@@ -13,8 +13,9 @@ Already have Notes open? Refresh it after installing.
 - The previously-opened note in each folder is opened upon switching back to it
 - Ctrl+Home and Ctrl+End jump to the start and end of the current note
 - The blinking cursor is hidden upon the notes page / PWA losing focus
+- Selected text is restored when switching notes, refreshing the page, or reopening Apple Notes
 
-Apple’s private selectors, editor and WebGL rendering may change. Duplicate titles, reused rows, virtualized lists, renamed notes and slow loads can skip restoration. Titles shared across folders can share offsets. Multiple windows share history. Use one window for predictable results. Separate Chrome profiles for separate Apple accounts prevent history mixing. Clear history before switching accounts. See [privacy](PRIVACY.md).
+
 
 ## Build and verify
 

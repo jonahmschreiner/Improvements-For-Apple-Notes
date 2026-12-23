@@ -1,15 +1,18 @@
 (() => {
   if (globalThis.notesBridge) return;
   globalThis.notesBridge = true;
-  const folderKey = 'appleNotesLastOpenedFolderId', noteKey = 'appleNotesLastOpenedNote';
-  const notesByFolderKey = 'appleNotesLastOpenedNoteByFolder';
+  const folderKey = 'appleNotesLastOpenedFolderId', noteKey = 'ifanLastNoteId';
+  const notesByFolderKey = 'ifanNoteIdByFolder';
   const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
   function save(key, value) {
     try { if (value && get(key) !== value) localStorage.setItem(key, value); } catch {}
   }
 
   const folderRow = '.folder-list-item-container';
-  const noteRow = '.list-item.on-screen';
+
+  const noteRow = '.list-item.on-screen[data-ifan-id]';
+  const identify = () => document.dispatchEvent(new Event('ifan-identify'));
+  const snapshot = () => new Map(rows(noteRow).map(el => [el, el.getAttribute('data-ifan-id')]));
   const rows = selector => [...document.querySelectorAll(selector)];
   function unique(selector, attribute, value) {
     const found = rows(selector).filter(el => el.getAttribute(attribute) === value);
@@ -35,7 +38,7 @@
   }
   function selectedTitle() {
     const selected = rows('.list-item.is-selected.on-screen');
-    return selected.length === 1 ? selected[0].getAttribute('title') : null;
+    return selected.length === 1 ? selected[0].getAttribute('data-ifan-id') : null;
   }
   function saveFolderNote(id, title) {
     if (!id || !title || notesByFolder[id] === title) return;
@@ -50,8 +53,13 @@
     if (!folderButton && !clickedNote) return;
     if (reset) return;
     if (folderButton) {
-      if (flags?.folderNotes) saveFolderNote(observedFolder, observedNote);
-      const oldRows = new Map(rows(noteRow).map(el => [el, el.title]));
+      identify();
+      if (flags?.folderNotes && !note && !previousRows && !unresolved) {
+        const title = selectedTitle();
+        if (title && unique(noteRow, 'data-ifan-id', title)) observedNote = title;
+        saveFolderNote(observedFolder, observedNote);
+      }
+      const oldRows = snapshot();
       cancel();
       previousRows = oldRows;
       next = Date.now() + 150;
@@ -70,11 +78,13 @@
   }
   for (const type of ['pointerdown','click','keydown']) document.addEventListener(type, choose, true);
 
+  let lastRows;
   function tick() {
     if (paused || !flags || Date.now() < next) return;
+    identify();
     const current = document.querySelector(folderRow + '[aria-selected="true"]')?.getAttribute('data-id');
     const selected = rows('.list-item.is-selected.on-screen');
-    const title = selected.length === 1 && selected[0].getAttribute('title');
+    const title = selected.length === 1 && selected[0].getAttribute('data-ifan-id');
     if (observedFolder && current && observedFolder !== current) {
       if (flags.folderNotes) saveFolderNote(observedFolder, observedNote);
       observedFolder = current;
@@ -87,7 +97,7 @@
         retryAt = 0;
         advance();
       }
-      if (!previousRows) previousRows = new Map(rows(noteRow).map(el => [el, el.title]));
+      if (!previousRows) previousRows = lastRows;
     }
     if (unresolved) {
       if (current === unresolved.current && (!title || title === unresolved.title)) return;
@@ -102,7 +112,7 @@
       if (current !== folder) {
         const button = unique(folderRow+'[data-id]', 'data-id', folder)?.querySelector('.folder-title-select-button');
         if (button && attempts < 3 && Date.now() >= retryAt) {
-          if (flags.note) previousRows = new Map(rows(noteRow).map(el => [el, el.title]));
+          if (flags.note) previousRows = snapshot();
           attempts++;
           retryAt = Date.now() + 500;
           button.click();
@@ -119,14 +129,18 @@
       savedFolder = current;
     }
     if (!flags.note && !flags.folderNotes) return;
+
+    const now = snapshot();
     if (previousRows) {
-      // Don't click a matching title left over from the previous folder.
-      if (rows(noteRow).some(el => previousRows.get(el) === el.title)) return;
+      if (!now.size) return;
+      const same = [...now].every(([el,id]) => previousRows.get(el) === id);
+      if (same && (now.size === previousRows.size || Date.now() < deadline-9200)) return;
       previousRows = null;
     }
-    if (!title) return;
+    lastRows = now;
+    if (selected.length > 1) return;
     if (note) {
-      const target = unique(noteRow+'[title]', 'title', note);
+      const target = unique(noteRow, 'data-ifan-id', note);
       if (!target) return;
       if (title !== note) {
         if (attempts < 3 && Date.now() >= retryAt && target.getClientRects().length) {
@@ -139,7 +153,7 @@
       note = null;
       folderNotePending = false;
     }
-    if (title !== savedNote && unique(noteRow+'[title]', 'title', title)) {
+    if (title && title !== savedNote && unique(noteRow, 'data-ifan-id', title)) {
       if (flags.note) save(noteKey, title);
       if (flags.folderNotes) saveFolderNote(current, title);
       savedNote = title;
@@ -151,8 +165,8 @@
   let retryAt = 0, folderNotePending = false;
   function publish() {
     if (!flags) return;
-    for (const key of ['cursor','scroll'])
-      document.dispatchEvent(new CustomEvent('ifan-'+key, {detail: flags[key] && !(key === 'scroll' && reset)}));
+    for (const key of ['cursor','scroll','selection'])
+      document.dispatchEvent(new CustomEvent('ifan-'+key, {detail: flags[key] && !(key !== 'cursor' && reset)}));
   }
   let reset = false, revision = 0;
   async function refresh() {
@@ -160,7 +174,7 @@
     const data = await chrome.storage.local.get(null);
     if (version !== revision) return;
     const first = !flags;
-    flags = Object.fromEntries(['folder','note','folderNotes','scroll','cursor'].map(k => [k, data[k] !== false]));
+    flags = Object.fromEntries(['folder','note','folderNotes','scroll','cursor','selection'].map(k => [k, data[k] !== false]));
     save('ifanCursor', String(flags.cursor));
     const changed = !first && generation !== data.reset;
     generation = data.reset;
@@ -169,9 +183,10 @@
       cancel();
       publish();
       try {
-        for (const key of [folderKey,noteKey,notesByFolderKey,'appleNotesScrollPositions']) localStorage.removeItem(key);
+        for (const key of [folderKey,noteKey,notesByFolderKey,'appleNotesScrollPositions','ifanScrollById','appleNotesLastOpenedNote','appleNotesLastOpenedNoteByFolder']) localStorage.removeItem(key);
         notesByFolder = {};
-        save('ifanReset', data.reset);
+	localStorage.removeItem('ifanSelectionsV1');
+	save('ifanReset', data.reset);
       } catch {}
     }
     if (first && !manual && !reset) {
